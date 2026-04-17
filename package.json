@@ -1,0 +1,23 @@
+{
+  "name": "akanelive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p .",
+    "test": "node --test --import tsx \"src/**/*.test.ts\""
+  },
+  "optionalDependencies": {
+    "winax": "^3.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.3"
+  }
+}

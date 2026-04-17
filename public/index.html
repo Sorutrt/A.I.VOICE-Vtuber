@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AkaneLive</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="control-surface" aria-label="AkaneLive control surface">
+        <div class="title-row">
+          <div>
+            <p class="eyebrow">AkaneLive</p>
+            <h1>喋った声を A.I.VOICE に置き換える</h1>
+          </div>
+          <div class="status-grid" aria-label="status">
+            <span class="status-pill" id="backendStatus">Backend: 未確認</span>
+            <span class="status-pill" id="micStatus">Mic: 停止中</span>
+            <span class="status-pill" id="vtsStatus">VTube Studio: 未接続</span>
+          </div>
+        </div>
+
+        <div class="main-grid">
+          <section class="panel">
+            <h2>入力</h2>
+            <div class="button-row">
+              <button id="startMicButton" type="button">マイク開始</button>
+              <button id="stopMicButton" type="button" disabled>停止</button>
+            </div>
+            <label>
+              Voice Preset
+              <input id="voicePresetInput" type="text" placeholder="auto または A.I.VOICE プリセット名" />
+            </label>
+            <div class="meter" aria-label="microphone level">
+              <div id="micMeterBar"></div>
+            </div>
+            <canvas id="waveCanvas" width="720" height="120" aria-label="waveform"></canvas>
+          </section>
+
+          <section class="panel">
+            <h2>Live2D</h2>
+            <p>VTube Studio の API を有効化してから接続してください。</p>
+            <div class="button-row">
+              <button id="connectVtsButton" type="button">VTube Studio 接続</button>
+              <button id="resetMouthButton" type="button">口を閉じる</button>
+            </div>
+            <label>
+              VTube Studio WebSocket
+              <input id="vtsUrlInput" type="text" value="ws://localhost:8001" />
+            </label>
+            <div class="meter mouth-meter" aria-label="mouth open">
+              <div id="mouthMeterBar"></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel log-panel">
+          <h2>ログ</h2>
+          <ol id="logList"></ol>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
