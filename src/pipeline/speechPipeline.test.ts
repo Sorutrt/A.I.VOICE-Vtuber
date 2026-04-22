@@ -3,11 +3,15 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { SpeechPipeline } from "./speechPipeline.js";
+import { SpeechPipeline, normalizeSttText } from "./speechPipeline.js";
 
 async function tempDir() {
   return fs.mkdtemp(path.join(os.tmpdir(), "akanelive-pipeline-"));
 }
+
+test("normalizeSttText removes all whitespace from STT text", () => {
+  assert.equal(normalizeSttText(" こ ん\u3000に\tち\nは "), "こんにちは");
+});
 
 test("SpeechPipeline serializes utterances and asks A.I.VOICE to play text", async () => {
   const dir = await tempDir();
@@ -17,7 +21,7 @@ test("SpeechPipeline serializes utterances and asks A.I.VOICE to play text", asy
     stt: {
       async transcribe(wavPath) {
         observed.push(`stt:${path.basename(wavPath)}`);
-        return "  こんにちは   ";
+        return "  こ ん に ち は   ";
       },
     },
     tts: {

@@ -21,7 +21,7 @@ async function main(): Promise<void> {
   const rl = readline.createInterface({ input, output });
 
   console.log("AkaneLive headless mode");
-  console.log("Enter: 録音開始 / もう一度 Enter: 録音停止して A.I.VOICE 再生 / q: 終了");
+  console.log("Enter: 録音開始 / 無音が続くと自動で A.I.VOICE 再生 / 録音中 Enter: 手動停止 / q: 終了");
   console.log("マイクは AKANELIVE_MIC_DEVICE で指定できます。未指定時は ffmpeg の default を使います。");
 
   try {
@@ -35,9 +35,13 @@ async function main(): Promise<void> {
       console.log("録音中...");
       await recorder.start(wavPath);
 
-      const stop = await rl.question("停止するには Enter > ");
-      await recorder.stop();
-      if (stop.trim().toLowerCase() === "q") {
+      const stop = await waitForStopInputOrSilence(rl, recorder);
+      if (stop.type === "manual") {
+        await recorder.stop();
+      } else {
+        console.log("無音を検知して録音停止");
+      }
+      if (stop.type === "manual" && stop.value.trim().toLowerCase() === "q") {
         break;
       }
 
@@ -51,6 +55,30 @@ async function main(): Promise<void> {
     await recorder.stop();
     rl.close();
   }
+}
+
+type StopInput = { type: "manual"; value: string } | { type: "silence" };
+
+async function waitForStopInputOrSilence(
+  rl: readline.Interface,
+  recorder: FfmpegRecorder
+): Promise<StopInput> {
+  const abortController = new AbortController();
+  const manualStop = rl
+    .question("停止するには Enter > ", { signal: abortController.signal })
+    .then((value): StopInput => ({ type: "manual", value }))
+    .catch((error): StopInput => {
+      if (error instanceof Error && error.name === "AbortError") {
+        return { type: "silence" };
+      }
+      throw error;
+    });
+  const silenceStop = recorder.waitForStop().then((): StopInput => ({ type: "silence" }));
+  const stop = await Promise.race([manualStop, silenceStop]);
+  if (stop.type === "silence") {
+    abortController.abort();
+  }
+  return stop;
 }
 
 main().catch((error) => {

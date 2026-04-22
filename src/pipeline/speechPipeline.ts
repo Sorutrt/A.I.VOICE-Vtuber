@@ -80,5 +80,5 @@ export class SpeechPipeline {
 }
 
 export function normalizeSttText(text: string): string {
-  return text.replace(/\s+/g, " ").trim();
+  return text.replace(/\s+/g, "");
 }

@@ -26,7 +26,8 @@ mise exec -- npm run dev
 操作:
 
 - Enter: 録音開始
-- もう一度 Enter: 録音停止して `STT -> A.I.VOICE再生`
+- 無音が続くと自動で録音停止して `STT -> A.I.VOICE再生`
+- 録音中に Enter: 手動停止して `STT -> A.I.VOICE再生`
 - `q`: 終了
 
 ## A.I.VOICE Editor
@@ -59,6 +60,15 @@ $env:AKANELIVE_AUDIO_BACKEND = "dshow"
 $env:AKANELIVE_MIC_DEVICE = "Microphone Array"
 mise exec -- npm run dev
 ```
+
+無音が続いたときの自動停止秒数は `AKANELIVE_SILENCE_STOP_SEC` で変更できます。未指定時は `1` 秒です。
+
+```powershell
+$env:AKANELIVE_SILENCE_STOP_SEC = "1.5"
+mise exec -- npm run dev
+```
+
+無音判定のしきい値は `AKANELIVE_SILENCE_NOISE_DB` で変更できます。未指定時は `-45` dB です。自動停止を無効にしたい場合は `AKANELIVE_SILENCE_STOP_SEC` を `0` にします。
 
 ## VTube Studio 口パク
 
