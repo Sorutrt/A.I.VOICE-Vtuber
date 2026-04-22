@@ -25,10 +25,11 @@ mise exec -- npm run dev
 
 操作:
 
-- Enter: 録音開始
+- 起動後すぐ録音開始
 - 無音が続くと自動で録音停止して `STT -> A.I.VOICE再生`
+- 再生完了後、自動で次の録音へ戻る
 - 録音中に Enter: 手動停止して `STT -> A.I.VOICE再生`
-- `q`: 終了
+- 録音中に `q` + Enter: 終了
 
 ## A.I.VOICE Editor
 
