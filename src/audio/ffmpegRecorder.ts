@@ -8,20 +8,23 @@ export type FfmpegRecordOptions = {
   outputPath: string;
   deviceName?: string;
   ffmpegBin?: string;
+  backend?: "openal" | "dshow";
   env?: FfmpegRecorderEnv;
 };
 
 export function resolveFfmpegRecordArgs(options: FfmpegRecordOptions): string[] {
   const env = options.env ?? process.env;
-  const deviceName = options.deviceName ?? env.AKANELIVE_MIC_DEVICE ?? "default";
+  const backend = options.backend ?? readBackend(env);
+  const deviceName = options.deviceName ?? env.AKANELIVE_MIC_DEVICE;
+  const input = backend === "dshow" ? `audio=${deviceName ?? ""}` : deviceName ?? "";
   return [
     "-hide_banner",
     "-loglevel",
     "error",
     "-f",
-    "dshow",
+    backend,
     "-i",
-    `audio=${deviceName}`,
+    input,
     "-ac",
     "1",
     "-ar",
@@ -31,14 +34,21 @@ export function resolveFfmpegRecordArgs(options: FfmpegRecordOptions): string[] 
   ];
 }
 
+function readBackend(env: FfmpegRecorderEnv): "openal" | "dshow" {
+  const raw = env.AKANELIVE_AUDIO_BACKEND?.trim().toLowerCase();
+  return raw === "dshow" ? "dshow" : "openal";
+}
+
 export class FfmpegRecorder {
   private process: ReturnType<typeof spawn> | null = null;
   private readonly ffmpegBin: string;
   private readonly deviceName?: string;
+  private readonly backend?: "openal" | "dshow";
 
-  constructor(options: { ffmpegBin?: string; deviceName?: string } = {}) {
+  constructor(options: { ffmpegBin?: string; deviceName?: string; backend?: "openal" | "dshow" } = {}) {
     this.ffmpegBin = options.ffmpegBin ?? process.env.FFMPEG_BIN ?? "ffmpeg";
     this.deviceName = options.deviceName ?? process.env.AKANELIVE_MIC_DEVICE;
+    this.backend = options.backend ?? readBackend(process.env);
   }
 
   async start(outputPath: string): Promise<void> {
@@ -51,6 +61,7 @@ export class FfmpegRecorder {
       outputPath,
       deviceName: this.deviceName,
       ffmpegBin: this.ffmpegBin,
+      backend: this.backend,
     });
     const child = spawn(this.ffmpegBin, args, {
       windowsHide: true,

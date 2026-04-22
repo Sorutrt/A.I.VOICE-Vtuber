@@ -37,7 +37,7 @@ AkaneLive は A.I.VOICE Editor API の `TtsControl.Play()` を使います。WAV
 
 ## マイク
 
-録音は ffmpeg の Windows dshow 入力を使います。既定では `audio=default` を使います。
+録音は ffmpeg の OpenAL 入力を使います。既定では `-f openal -i ""` で既定の録音デバイスを使います。
 
 必要ならマイク名を指定します。
 
@@ -49,7 +49,15 @@ mise exec -- npm run dev
 デバイス一覧は次で確認できます。
 
 ```powershell
-ffmpeg -list_devices true -f dshow -i dummy
+ffmpeg -hide_banner -f openal -list_devices true -i dummy
+```
+
+dshow を使いたい場合だけ backend を切り替えます。
+
+```powershell
+$env:AKANELIVE_AUDIO_BACKEND = "dshow"
+$env:AKANELIVE_MIC_DEVICE = "Microphone Array"
+mise exec -- npm run dev
 ```
 
 ## VTube Studio 口パク

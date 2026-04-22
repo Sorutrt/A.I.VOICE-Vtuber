@@ -2,10 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { resolveFfmpegRecordArgs } from "./ffmpegRecorder.js";
 
-test("resolveFfmpegRecordArgs records Windows dshow microphone to mono wav", () => {
+test("resolveFfmpegRecordArgs records OpenAL default microphone to mono wav by default", () => {
   const args = resolveFfmpegRecordArgs({
     outputPath: "C:\\tmp\\utterance.wav",
-    deviceName: "Microphone Array",
   });
 
   assert.deepEqual(args, [
@@ -13,9 +12,9 @@ test("resolveFfmpegRecordArgs records Windows dshow microphone to mono wav", () 
     "-loglevel",
     "error",
     "-f",
-    "dshow",
+    "openal",
     "-i",
-    "audio=Microphone Array",
+    "",
     "-ac",
     "1",
     "-ar",
@@ -25,11 +24,22 @@ test("resolveFfmpegRecordArgs records Windows dshow microphone to mono wav", () 
   ]);
 });
 
-test("resolveFfmpegRecordArgs uses env default device", () => {
+test("resolveFfmpegRecordArgs records named OpenAL microphone", () => {
   const args = resolveFfmpegRecordArgs({
     outputPath: "out.wav",
-    env: { AKANELIVE_MIC_DEVICE: "default" },
+    env: { AKANELIVE_MIC_DEVICE: "OpenAL Soft on マイク (Razer Seiren Mini)" },
   });
 
-  assert.ok(args.includes("audio=default"));
+  assert.ok(args.includes("OpenAL Soft on マイク (Razer Seiren Mini)"));
+});
+
+test("resolveFfmpegRecordArgs still supports explicit dshow microphone", () => {
+  const args = resolveFfmpegRecordArgs({
+    outputPath: "out.wav",
+    deviceName: "Microphone Array",
+    backend: "dshow",
+  });
+
+  assert.ok(args.includes("dshow"));
+  assert.ok(args.includes("audio=Microphone Array"));
 });
