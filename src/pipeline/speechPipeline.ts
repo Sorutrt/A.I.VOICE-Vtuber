@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { SynthesizeInput } from "../aivoice.js";
+import type { SpeakInput } from "../aivoice.js";
 import type { SttService } from "../stt/moonshineVoice.js";
 
 export type TtsService = {
-  synthesizeToFile(input: SynthesizeInput): Promise<string>;
+  speak(input: SpeakInput): Promise<void>;
 };
 
 export type SpeechPipelineOptions = {
@@ -21,8 +21,6 @@ export type ProcessUtteranceInput = {
 
 export type ProcessUtteranceResult = {
   text: string;
-  audioBuffer: Buffer;
-  audioMimeType: "audio/wav";
 };
 
 export class SpeechPipeline {
@@ -63,7 +61,6 @@ export class SpeechPipeline {
     const wavPath = path.join(this.workDir, `${utteranceId}.wav`);
     await fs.writeFile(wavPath, input.wavBuffer);
 
-    let ttsPath: string | null = null;
     try {
       const rawText = await this.stt.transcribe(wavPath);
       const text = normalizeSttText(rawText);
@@ -71,27 +68,17 @@ export class SpeechPipeline {
         throw new Error("音声認識結果が空です。");
       }
 
-      ttsPath = await this.tts.synthesizeToFile({
+      await this.tts.speak({
         text,
         voicePreset: input.voicePreset ?? this.voicePreset,
       });
-      const audioBuffer = await fs.readFile(ttsPath);
-      return { text, audioBuffer, audioMimeType: "audio/wav" };
+      return { text };
     } finally {
       await fs.unlink(wavPath).catch(() => undefined);
-      if (ttsPath) {
-        await deleteGeneratedAudioPair(ttsPath);
-      }
     }
   }
 }
 
 export function normalizeSttText(text: string): string {
   return text.replace(/\s+/g, " ").trim();
-}
-
-async function deleteGeneratedAudioPair(wavPath: string): Promise<void> {
-  await fs.unlink(wavPath).catch(() => undefined);
-  const txtPath = wavPath.replace(/\.wav$/i, ".txt");
-  await fs.unlink(txtPath).catch(() => undefined);
 }

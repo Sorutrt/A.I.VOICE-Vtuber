@@ -24,6 +24,17 @@ function createControl(overrides: Partial<{
     VoicePresetNames: overrides.voicePresetNames ?? ["琴葉 茜", "琴葉 葵"],
     CurrentVoicePresetName: "",
     Text: "",
+    Play() {
+      calls.push("Play");
+      control.Status = HOST_STATUS.Busy;
+      setTimeout(() => {
+        control.Status = HOST_STATUS.Idle;
+      }, 0);
+    },
+    Stop() {
+      calls.push("Stop");
+      control.Status = HOST_STATUS.Idle;
+    },
     GetAvailableHostNames() {
       calls.push("GetAvailableHostNames");
       return overrides.hostNames ?? ["AI.Talk.Editor.Api"];
@@ -96,4 +107,22 @@ test("resolveVoicePresetName uses exact preset and falls back for auto or unknow
   assert.equal(resolveVoicePresetName(presetNames, voiceNames, "auto"), "琴葉 茜");
   assert.equal(resolveVoicePresetName(presetNames, voiceNames, ""), "琴葉 茜");
   assert.equal(resolveVoicePresetName(presetNames, voiceNames, "弦巻 マキ"), "琴葉 茜");
+});
+
+test("AivoiceService.playText sets text, voice preset, and starts playback without saving wav", async () => {
+  const control = createControl({ status: HOST_STATUS.NotConnected });
+  const { AivoiceService } = await import("./aivoice.js");
+  const service = new AivoiceService({
+    voicePreset: "琴葉 葵",
+    controlFactory: () => control,
+    playbackTimeoutMs: 100,
+    pollIntervalMs: 1,
+  });
+
+  await service.playText({ text: "こんにちは" });
+
+  assert.equal(control.Text, "こんにちは");
+  assert.equal(control.CurrentVoicePresetName, "琴葉 葵");
+  assert.ok(control.calls.includes("Play"));
+  assert.equal(control.calls.some((call) => call.startsWith("SaveAudioToFile")), false);
 });

@@ -7,8 +7,8 @@
     "node": ">=24.15.0 <25"
   },
   "scripts": {
-    "dev": "tsx src/server.ts",
-    "start": "node dist/server.js",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js",
     "build": "tsc -p .",
     "test": "node --test --import tsx \"src/**/*.test.ts\""
   },

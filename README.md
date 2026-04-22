@@ -1,11 +1,15 @@
 # AkaneLive
 
-喋った音声を STT で文字にして、そのまま A.I.VOICE に渡し、生成された声に合わせて VTube Studio の `MouthOpen` を動かすローカル配信用ツールです。
+喋った音声を STT で文字にして、そのまま A.I.VOICE Editor に渡し、A.I.VOICE アプリ自身に再生させる headless 配信用ツールです。
+
+ブラウザー UI は使いません。口パクは AkaneLive が `MouthOpen` を注入するのではなく、A.I.VOICE の再生音を VTube Studio のリップシンク入力へ入れて同期します。
 
 ## 必要なもの
 
 - Windows
 - Node.js 24.15.0 (`mise install` で管理)
+- Python 3.12.12 (`winax` build 用)
+- ffmpeg
 - A.I.VOICE Editor
 - VTube Studio
 - Moonshine Voice の日本語 STT 環境
@@ -19,17 +23,47 @@ mise exec -- npm install --include=optional
 mise exec -- npm run dev
 ```
 
-ブラウザで `http://localhost:3780` を開きます。
+操作:
+
+- Enter: 録音開始
+- もう一度 Enter: 録音停止して `STT -> A.I.VOICE再生`
+- `q`: 終了
 
 ## A.I.VOICE Editor
 
-A.I.VOICE Editor 側で音声保存時の確認ダイアログを出さない設定にしてください。音声ファイルは backend が `voice/generated` を渡して保存します。
+AkaneLive は A.I.VOICE Editor API の `TtsControl.Play()` を使います。WAV保存はしません。
 
-`AIVOICE_VOICE_PRESET` にプリセット名を入れると既定値にできます。画面の Voice Preset に入力した値がある場合はそちらを優先します。
+`AIVOICE_VOICE_PRESET` にプリセット名を入れると既定値にできます。
 
-## VTube Studio
+## マイク
 
-VTube Studio の Plugin API を有効化し、画面の「VTube Studio 接続」を押します。初回は VTube Studio 側で AkaneLive の認証を許可してください。
+録音は ffmpeg の Windows dshow 入力を使います。既定では `audio=default` を使います。
+
+必要ならマイク名を指定します。
+
+```powershell
+$env:AKANELIVE_MIC_DEVICE = "Microphone Array"
+mise exec -- npm run dev
+```
+
+デバイス一覧は次で確認できます。
+
+```powershell
+ffmpeg -list_devices true -f dshow -i dummy
+```
+
+## VTube Studio 口パク
+
+A.I.VOICE の音を VTube Studio が聞ける入力へ流してください。
+
+おすすめ:
+
+1. VB-CABLE / VoiceMeeter などの仮想オーディオを入れる
+2. A.I.VOICE Editor の出力先を仮想ケーブルへ向ける
+3. VTube Studio のリップシンク入力を仮想ケーブル側にする
+4. OBS には VTube Studio の映像と、同じ A.I.VOICE 音声経路を入れる
+
+環境に Stereo Mix / What U Hear がある場合は、それを VTube Studio の入力にしても構いません。
 
 ## STT
 
@@ -47,4 +81,5 @@ VTube Studio の Plugin API を有効化し、画面の「VTube Studio 接続」
 
 ```powershell
 mise exec -- npm test
+mise exec -- npm run build
 ```
