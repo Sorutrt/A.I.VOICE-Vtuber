@@ -82,8 +82,16 @@ A.I.VOICE の音を VTube Studio が聞ける入力へ流してください。
 - `MOONSHINE_VOICE_UV_PROJECT`: Moonshine Voice プロジェクトのパス
 - `MOONSHINE_VOICE_UV_BIN`: `uv` の実行ファイル名またはパス
 - `MOONSHINE_VOICE_BIN`: CLI を直接指定する場合の実行ファイル
+- `MOONSHINE_VOICE_UV_PYTHON`: uv に渡す Python バージョン。未指定時は `3.12.12`
 - `MOONSHINE_VOICE_ARGS`: 追加引数
 - `MOONSHINE_VOICE_TIMEOUT_SEC`: STT timeout 秒数
+
+初回セットアップ:
+
+```powershell
+uv sync --project .\tools\moonshine-voice --python 3.12.12
+uv run --project .\tools\moonshine-voice --python 3.12.12 python -m moonshine_voice.download --language ja
+```
 
 ## テスト
 

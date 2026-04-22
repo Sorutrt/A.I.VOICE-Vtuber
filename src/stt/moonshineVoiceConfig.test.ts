@@ -24,12 +24,23 @@ test("resolveMoonshineCommandSpec uses uv project by default", () => {
     "run",
     "--project",
     "C:\\workspace\\akanelive\\tools\\moonshine-voice",
+    "--python",
+    "3.12.12",
     "python",
     "C:\\workspace\\akanelive\\tools\\moonshine-voice\\moonshine_voice_cli.py",
     "--language",
     "ja",
     "C:\\audio\\sample.wav",
   ]);
+});
+
+test("resolveMoonshineCommandSpec supports explicit uv python version", () => {
+  const spec = resolveMoonshineCommandSpec("C:\\audio\\sample.wav", {
+    cwd: "C:\\workspace\\akanelive",
+    env: { MOONSHINE_VOICE_UV_PYTHON: "3.12" },
+  });
+
+  assert.deepEqual(spec.args.slice(3, 5), ["--python", "3.12"]);
 });
 
 test("resolveMoonshineCommandSpec supports explicit binary and extra args", () => {

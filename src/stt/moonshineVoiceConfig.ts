@@ -42,12 +42,24 @@ export function resolveMoonshineCommandSpec(
 
   const projectDir = env.MOONSHINE_VOICE_UV_PROJECT?.trim() || getDefaultMoonshineProjectDir(cwd);
   const uvBin = env.MOONSHINE_VOICE_UV_BIN?.trim() || "uv";
+  const uvPython = env.MOONSHINE_VOICE_UV_PYTHON?.trim() || "3.12.12";
   const scriptPath = path.resolve(projectDir, "moonshine_voice_cli.py");
   const languageArgs = extraArgs.includes("--language") ? [] : ["--language", "ja"];
 
   return {
     command: uvBin,
-    args: ["run", "--project", projectDir, "python", scriptPath, ...languageArgs, ...extraArgs, wavPath],
+    args: [
+      "run",
+      "--project",
+      projectDir,
+      "--python",
+      uvPython,
+      "python",
+      scriptPath,
+      ...languageArgs,
+      ...extraArgs,
+      wavPath,
+    ],
   };
 }
 
